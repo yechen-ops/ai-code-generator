@@ -1,0 +1,33 @@
+spring:
+  profiles:
+    active: ai
+  application:
+    name: ai-code-generator
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${TENCENT_CLOUD_MYSQL_URL:127.0.0.1}:3306/ai_code_generator?useUnicode=true&characterEncoding=UTF-8&rewriteBatchedStatements=true&allowMultiQueries=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: ${TENCENT_CLOUD_MYSQL_PWD:12345678}
+
+server:
+  port: 8123
+  servlet:
+    context-path: /api
+
+
+# springdoc-openapi
+springdoc:
+  group-configs:
+    - group: "AI Code Generator"
+      packages-to-scan: top.ruanlitao.aicodegenerator.controller
+
+# knife4j
+knife4j:
+  enable: true
+  setting:
+    language: zh-CN
+
+user:
+  register:
+    password:
+      salt: "123454321"
