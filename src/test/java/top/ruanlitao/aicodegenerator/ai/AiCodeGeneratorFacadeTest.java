@@ -39,4 +39,21 @@ public class AiCodeGeneratorFacadeTest {
         Assertions.assertNotNull(completeContent);
     }
 
+    @Test
+    void testCodeGenAndSaveV2() {
+        File file = aiCodeGeneratorFacade.generateAndSaveCodeV2("做一个程序员鱼皮的工作记录小工具", CodeGenTypeEnum.HTML);
+        Assertions.assertNotNull(file);
+    }
+
+    @Test
+    void generateAndSaveCodeStreamV2() {
+        Flux<String> codeStream = aiCodeGeneratorFacade.generateAndSaveCodeStreamV2("任务记录网站", CodeGenTypeEnum.MULTI_FILE);
+        // 阻塞等待所有数据收集完成
+        List<String> result = codeStream.collectList().block();
+        // 验证结果
+        Assertions.assertNotNull(result);
+        String completeContent = String.join("", result);
+        Assertions.assertNotNull(completeContent);
+    }
+
 }
