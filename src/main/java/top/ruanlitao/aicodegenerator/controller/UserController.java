@@ -1,6 +1,8 @@
 package top.ruanlitao.aicodegenerator.controller;
 
 import com.mybatisflex.core.paginate.Page;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -8,15 +10,18 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RestController;
+import top.ruanlitao.aicodegenerator.common.APITemplate;
 import top.ruanlitao.aicodegenerator.common.R;
-import top.ruanlitao.aicodegenerator.common.ResultUtil;
+import top.ruanlitao.aicodegenerator.exception.BusinessException;
 import top.ruanlitao.aicodegenerator.exception.ErrorCode;
 import top.ruanlitao.aicodegenerator.exception.ThrowUtil;
+import top.ruanlitao.aicodegenerator.model.dto.user.UserLoginRequestDTO;
 import top.ruanlitao.aicodegenerator.model.dto.user.UserRegisterRequestDTO;
 import top.ruanlitao.aicodegenerator.model.entity.User;
+import top.ruanlitao.aicodegenerator.model.vo.user.LoginUserVO;
 import top.ruanlitao.aicodegenerator.service.UserService;
-import org.springframework.web.bind.annotation.RestController;
+
 import java.util.List;
 
 /**
@@ -40,13 +45,91 @@ public class UserController {
      */
     @PostMapping("register")
     public R<Long> userRegister(@RequestBody UserRegisterRequestDTO userRegisterRequest) {
-        ThrowUtil.throwIf(userRegisterRequest == null, ErrorCode.PARAMS_ERROR);
-        String userAccount = userRegisterRequest.getUserAccount();
-        String userPassword = userRegisterRequest.getUserPassword();
-        String checkPassword = userRegisterRequest.getCheckPassword();
-        long result = userService.userRegister(userAccount, userPassword, checkPassword);
-        return ResultUtil.success(result);
+        return new APITemplate<Long>() {
+            @Override
+            protected void checkParams() throws IllegalArgumentException {
+                ThrowUtil.throwIf(userRegisterRequest == null, ErrorCode.PARAMS_ERROR);
+            }
+
+            @Override
+            protected Long process() throws BusinessException {
+                String userAccount = userRegisterRequest.getUserAccount();
+                String userPassword = userRegisterRequest.getUserPassword();
+                String checkPassword = userRegisterRequest.getCheckPassword();
+                return userService.userRegister(userAccount, userPassword, checkPassword);
+            }
+        }.execute();
     }
+
+    /**
+     * 用户登录
+     *
+     * @param userLoginRequest 用户登录请求
+     * @param request          请求
+     * @return 登录用户信息
+     */
+    @PostMapping("/login")
+    public R<LoginUserVO> userLogin(@RequestBody UserLoginRequestDTO userLoginRequest, HttpServletRequest request) {
+
+        return new APITemplate<LoginUserVO>() {
+            @Override
+            protected void checkParams() throws IllegalArgumentException {
+                ThrowUtil.throwIf(userLoginRequest == null, ErrorCode.PARAMS_ERROR);
+            }
+
+            @Override
+            protected LoginUserVO process() throws BusinessException {
+                String userAccount = userLoginRequest.getUserAccount();
+                String userPassword = userLoginRequest.getUserPassword();
+                return userService.userLogin(userAccount, userPassword, request);
+            }
+        }.execute();
+    }
+
+    /**
+     * 获取当前登录用户信息
+     *
+     * @param request 请求
+     * @return 登录用户信息
+     */
+    @GetMapping("/get/login")
+    public R<LoginUserVO> getLoginUser(HttpServletRequest request) {
+
+        return new APITemplate<LoginUserVO>() {
+            @Override
+            protected void checkParams() throws IllegalArgumentException {
+                ThrowUtil.throwIf(request == null, ErrorCode.PARAMS_ERROR);
+            }
+
+            @Override
+            protected LoginUserVO process() throws BusinessException {
+                return userService.getLoginUserVO(userService.getLoginUser(request));
+            }
+        }.execute();
+    }
+
+    /**
+     * 用户退出登录
+     *
+     * @param request 请求
+     * @return 退出登录结果
+     */
+    @PostMapping("/logout")
+    public R<Boolean> userLogout(HttpServletRequest request) {
+
+        return new APITemplate<Boolean>() {
+            @Override
+            protected void checkParams() throws IllegalArgumentException {
+                ThrowUtil.throwIf(request == null, ErrorCode.PARAMS_ERROR);
+            }
+
+            @Override
+            protected Boolean process() throws BusinessException {
+                return userService.userLogout(request);
+            }
+        }.execute();
+    }
+
 
     /**
      * 保存用户。
