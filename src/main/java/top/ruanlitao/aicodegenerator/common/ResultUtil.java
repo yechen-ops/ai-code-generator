@@ -26,7 +26,7 @@ public class ResultUtil {
      * @param errorCode 错误码
      * @return 响应
      */
-    public static R<?> error(ErrorCode errorCode) {
+    public static <T> R<T> error(ErrorCode errorCode) {
         return new R<>(errorCode);
     }
 
@@ -37,7 +37,7 @@ public class ResultUtil {
      * @param message 错误信息
      * @return 响应
      */
-    public static R<?> error(int code, String message) {
+    public static <T> R<T> error(int code, String message) {
         return new R<>(code, null, message);
     }
 
@@ -47,7 +47,7 @@ public class ResultUtil {
      * @param errorCode 错误码
      * @return 响应
      */
-    public static R<?> error(ErrorCode errorCode, String message) {
+    public static <T> R<T> error(ErrorCode errorCode, String message) {
         return new R<>(errorCode.getCode(), null, message);
     }
 }
